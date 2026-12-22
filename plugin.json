@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "device-lens",
+  "version": "2.1.0",
+  "description": "Check vendor security advisories for a manual watchlist or optional inventory reports.",
+  "author": {
+    "name": "DeviceLens"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "DeviceLens",
+        "shortDescription": "تنبيهات الأمان حسب الإصدار",
+        "longDescription": "راجع نشرات الأمان للبرامج والأنظمة بالعربية والإنجليزية. اكتب المنتجات وإصداراتها أو أرفق تقريرًا منزوع البيانات الحساسة. يتطلب البحث الحي توفر الويب، والفحص المحلي يحتاج أداة متوافقة منفصلة وموافقتك. الجدولة حسب إمكانات حسابك.",
+        "developerName": "DeviceLens",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "اعرض خيارات الفحص التلقائي للجهاز",
+          "أضف نظامًا يدويًا",
+          "راجع قائمة المتابعة وجدول التنبيهات"
+        ],
+        "websiteURL": "https://github.com/e-yharpah/DeviceLens-Public",
+        "supportURL": "https://github.com/e-yharpah/DeviceLens-Public/issues",
+        "privacyPolicyURL": "https://github.com/e-yharpah/DeviceLens-Public/blob/main/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/e-yharpah/DeviceLens-Public/blob/main/TERMS.md",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "publication": {
+        "release_notes": "DeviceLens 2.1.0 provides Arabic and English watchlists, optional inventory report review and version-specific advisory summaries."
+      }
+    }
+  }
+}
