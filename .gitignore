@@ -16,3 +16,14 @@
 !skills/security-alerts/references/
 !skills/security-alerts/references/workflow.md
 !DeviceLens.zip
+
+!DeviceLens-Windows-Kit.zip
+!windows/
+!windows/START-HERE.md
+!windows/Scan.cmd
+!windows/Scan.ps1
+!windows/server.cjs
+!windows/mcp.json
+reports/
+*.jsonl
+DeviceLens-*.json

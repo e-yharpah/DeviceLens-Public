@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "device-lens-windows": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server.cjs"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}
