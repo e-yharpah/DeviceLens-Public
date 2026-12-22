@@ -21,7 +21,7 @@
     "composerIcon": "./assets/icon.png"
   },
   "name": "device-lens",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Check vendor security advisories for a manual watchlist or optional inventory reports.",
   "author": {
     "name": "DeviceLens"

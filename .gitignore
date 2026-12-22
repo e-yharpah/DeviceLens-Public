@@ -27,3 +27,5 @@
 reports/
 *.jsonl
 DeviceLens-*.json
+
+!windows/Panel.html

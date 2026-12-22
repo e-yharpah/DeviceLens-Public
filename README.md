@@ -1,16 +1,20 @@
 <img src="assets/icon.png" width="88" alt="DeviceLens">
 
-# DeviceLens 2.1.0
+# DeviceLens 2.2.0
 
 **[تحميل الحزمة الكاملة لويندوز · Download Windows Kit](https://github.com/e-yharpah/DeviceLens-Public/raw/refs/heads/main/DeviceLens-Windows-Kit.zip)**
 
+**جديد في 2.2** افتح Panel.html لإدخال البرامج يدويًا أو اختيار برامج محددة من التقرير الموسّع. لا يرسل الملف البيانات تلقائيًا. عند ظهور partial راجع التحذيرات. قد يعرض التقرير الخدمات المسجّلة وإعدادات الجدار المحلية فقط إذا تعذر التحقق من الحالة الفعلية.
+
 فك ضغط الحزمة الخارجية. استخدم DeviceLens.zip للإدخال اليدوي، أو شغّل Scan.cmd لفحص اختياري محلي. اختر 1 للنظام أو 2 لإضافة البرامج والخدمات ثم اكتب YES للتأكيد. راجع التقرير قبل إرفاقه بالمحادثة. لا ترفعه إلى GitHub.
+
+**2.2** Open Panel.html to build a manual list or select individual applications from a full report offline. Copy the resulting request into your chat. PowerShell 7 on PATH is preferred. A partial report can show configured firewall settings and registered services instead of live status. Standalone scans and direct MCP calls were tested. The test host denied automatic MCP startup in Codex (Windows error 5). If inventory_windows is missing, use Scan.cmd and Panel.html. Do not disable security controls.
 
 Extract the outer ZIP. Use DeviceLens.zip for manual mode or Scan.cmd for a one-time, opt-in local report. The included DeviceLens-Desktop.zip is an alternative for compatible Windows MCP hosts with Node.js 22+. [دليل التشغيل · Windows guide](windows/START-HERE.md)
 
 SHA-256 for DeviceLens-Windows-Kit.zip
 
-`22d98ead01fe7ad17b88e5fcc65ee679f23ed514366d06ab0de75f2681435147`
+`dc5344eb3bebe3188c3e91b79ffb8e02e796dee248dbf82c14b9e711f1c09edf`
 
 ## Manual version · النسخة اليدوية
 
@@ -34,4 +38,4 @@ Published by the DeviceLens project through the repository owner.
 
 SHA-256 for DeviceLens.zip
 
-`54ca6dbde39ecf584188fb3819bab712074a6e7dbfb69f5dbbd3cea7e8e1d325`
+`cc99dbe3ce49fcda3ea9db3079dd9f8035f623103de4c3857d96f81f33614cba`

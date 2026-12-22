@@ -1,0 +1,79 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"><title>DeviceLens</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f6;color:#173244;font:15px/1.6 system-ui;margin:0}main{max-width:920px;margin:auto;padding:20px}header,form,nav,.line{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:24px;letter-spacing:-1px}b{color:#007568}small{color:#536977}section{padding:16px;background:white;border:1px solid #dce5e8;border-radius:16px;margin:12px 0}input,select,button,textarea{font:inherit;color:inherit;border:1px solid #cbd9dc;border-radius:9px;background:white;padding:8px 12px;max-width:100%}input{width:150px;flex:auto}button{cursor:pointer}button:hover{border-color:#007568}.primary{background:#05665f;color:white}article{flex:1;padding:12px;background:#e2efed;border-radius:12px;min-width:110px}article strong{display:block;font-size:26px}article:nth-child(2){background:#ffe7df;color:#973720}.line{border-bottom:1px solid #e5ebed;padding:10px 0;overflow-wrap:anywhere}.line span{flex:1;min-width:120px}textarea{width:100%;margin-top:10px}h2{font-size:17px;margin:0 0 10px}nav{margin-top:12px}button:focus-visible{outline:3px solid #e9ac45}
+</style>
+<main><header><h1 dir="ltr">◈ DeviceLens <b>2.2</b></h1><button id="language"></button></header>
+<section><h2 id="offlineTitle"></h2><input type="file" accept=".json" id="localReport"><p id="summary" role="status"></p><div id="preview"></div><button type="button" id="useSelected" hidden></button><button type="button" id="downloadList"></button></section><section><h2 id="scanTitle"></h2><small id="scanHint"></small><nav><button class="primary" id="scan"></button><button id="upload"></button></nav><textarea id="scanText" readonly rows="2" hidden aria-label="Scan request"></textarea></section><div id="metrics" class="line"></div>
+<section><h2 id="watch"></h2><form id="edit"><input id="product" required maxlength="100"><input id="version" maxlength="50"><input id="alias" maxlength="50"><button class="primary" id="add"></button></form><div id="list"></div></section>
+<section><header><h2 id="log"></h2><select id="filter" aria-label="Severity"></select></header><div id="history"></div></section>
+<section><h2 id="act"></h2><small id="hint"></small><nav><select id="period" aria-label="Frequency"></select><select id="day" aria-label="Day"></select><input type="time" id="time" value="09:00" aria-label="Time"><input id="zone" aria-label="Timezone"></nav><nav id="actions"></nav><textarea id="result" rows="4" readonly aria-label="Request"></textarea></section></main>
+<script type="application/json" id="seed">{"schema":"DeviceLens2","lang":"ar","items":[],"history":[],"filter":"all","schedule":null}</script>
+<script>
+const el=id=>document.getElementById(id),state=JSON.parse(el('seed').textContent),items=state.items,historyRows=state.history;
+let ar=state.lang!=='en',editing=-1;
+const tr=(a,b)=>ar?a:b;
+function node(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function btn(parent,label,fn){const b=node('button',label,parent);b.type='button';b.onclick=fn;return b}
+function choices(id,values,labels,selected){const s=el(id);s.replaceChildren();values.forEach((v,i)=>node('option',labels[i],s).value=v);s.value=selected}
+function latest(rows){const m=new Map();for(const r of rows){const k=JSON.stringify([r.alias,r.name,r.id]);if(!m.has(k)||m.get(k).date<=r.date)m.set(k,r)}return [...m.values()]}
+function visible(r,f){return f==='all'||(f==='review'?r.status==='review':r.severity===f||f==='high'&&r.severity==='critical')}
+function request(action){
+const plan=el('period').value==='weekly'?['weekly',el('day').value]:['daily'];
+el('result').value=JSON.stringify({deviceLens:2,action,lang:ar?'ar':'en',items,filter:state.filter,...(action==='schedule'?{plan,time:el('time').value,timezone:el('zone').value}:{})},null,1);el('result').select()}
+
+function loadReport(raw){
+ const r=JSON.parse(raw);
+ if(r.schema!=='DeviceLens1'||!Array.isArray(r.apps)||r.apps.length>5000)throw Error('Invalid report');
+ const checked=[];
+ el('preview').replaceChildren();
+ for(const a of r.apps){
+  if(!a||typeof a.DisplayName!=='string'||!a.DisplayName.trim())continue;
+  const name=a.DisplayName.trim().slice(0,100),version=String(a.DisplayVersion??'').slice(0,50);
+  const row=node('label','',el('preview'));row.className='line';
+  const check=node('input','',row);check.type='checkbox';check.checked=false;node('span',[name,version].join(' '),row);
+  checked.push({check,name,version});
+ }
+ const partial=r.coverage==='partial'||r.failed?.length||r.warnings?.length;
+ el('summary').textContent=checked.length+' '+tr('برنامج. اختر الأسماء العامة فقط.','apps. Select public product names only.')+(partial?tr(' التقرير جزئي.',' Partial report.'):'');
+ el('useSelected').hidden=!checked.length;
+ el('useSelected').onclick=()=>{
+  for(const a of checked)if(a.check.checked&&!items.some(i=>i.name===a.name&&i.version===a.version&&!i.alias))items.push({name:a.name,version:a.version,alias:''});
+  el('preview').replaceChildren();el('useSelected').hidden=true;el('summary').textContent='';render()
+ };
+}
+el('localReport').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>4194304)throw Error();loadReport((await f.text()).replace(/^\uFEFF/,''))}
+ catch{el('preview').replaceChildren();el('useSelected').hidden=true;el('summary').textContent=tr('اختر تقرير DeviceLens موسع صالحًا.','Select a valid full DeviceLens report.')}
+ finally{e.target.value=''}
+};
+el('downloadList').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...state,items,lang:ar?'ar':'en'},null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='DeviceLens-state.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+};
+
+function render(){
+el("offlineTitle").textContent=tr("اختيار برامج من تقرير محلي موسع","Select apps from a local full report");el("useSelected").textContent=tr("إضافة المحدد","Add selected");el("downloadList").textContent=tr("تنزيل القائمة JSON","Download list JSON");
+el('scanTitle').textContent=tr('فحص الجهاز','Device scan');
+el('scanHint').textContent=tr('يتطلب الفحص موصل ويندوز محليًا. انسخ الطلب وأرسله في المحادثة للتحقق من الاتصال قبل الموافقة.','Requires a local Windows connector. Send the generated request in chat to check availability before consent.');
+el('scanText').hidden=true;
+for(const [id,label,msg] of [['scan',tr('فحص تلقائي للجهاز','Automatic device scan'),tr('تحقق من اتصال أداة فحص الجهاز واعرض نطاق الفحص قبل البدء','Check the device scan connection and show scope before scanning')],['upload',tr('استيراد تقرير','Import report'),tr('أريد تحليل تقرير جهاز مرفق','Analyze an attached inventory report')]]){
+el(id).textContent=label;el(id).onclick=()=>{const box=el('scanText');box.hidden=false;box.value=msg;box.select()}}
+document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':'en';
+for(const [k,v] of Object.entries({language:ar?'English':'العربية',watch:tr('قائمة المتابعة','Watchlist'),add:editing<0?tr('إضافة','Add'):tr('حفظ','Save'),log:tr('سجل النشرات والتحديثات','Advisory & update history'),act:tr('جهّز طلبًا للمحادثة','Prepare a chat request'),hint:tr('مسودة فقط. اختر إجراءً وانسخ النص وأرسله في المحادثة لتنفيذه.','Draft only. Pick an action, copy the text and send it in chat to apply.')}))el(k).textContent=v;
+for(const [k,v] of Object.entries({product:tr('النظام أو الخدمة','Product or service'),version:tr('الإصدار','Version'),alias:tr('اسم مستعار','Alias'),zone:tr('المنطقة الزمنية','Time zone')})){el(k).placeholder=v;el(k).setAttribute('aria-label',v)}
+choices('filter',['all','critical','high','review'],ar?['الكل','حرج','عالٍ وحرج','يحتاج تحققًا']:['All','Critical','High + critical','Review'],state.filter);
+choices('period',['daily','weekly'],ar?['يومي','أسبوعي']:['Daily','Weekly'],el('period').value||'daily');
+const days='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');choices('day',days,ar?'الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد'.split(' '):days,el('day').value||days[0]);el('day').hidden=el('period').value!=='weekly';
+for(const k of ['metrics','list','history','actions'])el(k).replaceChildren();
+const rows=latest(historyRows).filter(r=>r.status!=='fixed'&&items.some(i=>i.name===r.name&&i.alias===r.alias&&i.version===r.version));
+for(const [label,count] of [[tr('منتجات','Products'),items.length],[tr('حرج مفتوح','Open critical'),rows.filter(r=>r.severity==='critical'&&r.status==='affected').length],[tr('للمراجعة','Review'),rows.filter(r=>r.status==='review').length]])node('strong',count,node('article',label,el('metrics')));
+items.forEach((i,x)=>{const row=node('div','',el('list'));row.className='line';node('span',[i.name,i.version,i.alias].filter(Boolean).join(' · '),row);btn(row,tr('تعديل','Edit'),()=>{editing=x;el('product').value=i.name;el('version').value=i.version;el('alias').value=i.alias;render()});btn(row,tr('حذف','Remove'),()=>{items.splice(x,1);editing=-1;el('edit').reset();render()})});
+const shown=historyRows.filter(r=>visible(r,state.filter)).reverse();
+if(!shown.length)node('small',tr('لا توجد نتائج مسجلة لهذا العرض.','No recorded results for this view.'),el('history'));
+for(const r of shown){const label=v=>ar?({critical:'حرج',high:'عالٍ',medium:'متوسط',low:'منخفض',unknown:'مجهول',review:'مراجعة',fixed:'مصحّح',affected:'متأثر'}[v]||v):v;node('div',[r.date,r.name,r.version,r.alias,r.id,label(r.severity),label(r.status),r.fix,r.url].filter(Boolean).join(' • '),el('history')).className='line'}
+for(const [a,l] of [['review',tr('راجع الآن','Review')],['schedule',tr('جدولة','Schedule')],['export CSV',tr('تصدير CSV','Export CSV')],['save JSON',tr('حفظ القائمة والسجل','Save snapshot')]])btn(el('actions'),l,()=>request(a));
+el('result').value=''}
+el('edit').onsubmit=e=>{e.preventDefault();const i={name:el('product').value.trim(),version:el('version').value.trim(),alias:el('alias').value.trim()};if(!i.name)return;if(editing<0)items.push(i);else items[editing]=i;editing=-1;el('edit').reset();render()};
+el('language').onclick=()=>{ar=!ar;render()};el('filter').onchange=e=>{state.filter=e.target.value;render()};el('period').onchange=render;el('zone').value=Intl.DateTimeFormat().resolvedOptions().timeZone||'';for(const id of ['day','time','zone'])el(id).oninput=()=>el('result').value='';render()
+</script></html>

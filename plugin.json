@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "device-lens",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Check vendor security advisories for a manual watchlist or optional inventory reports.",
   "author": {
     "name": "DeviceLens"
@@ -30,7 +30,7 @@
         "composerIcon": "./assets/icon.png"
       },
       "publication": {
-        "release_notes": "DeviceLens 2.1.0 provides Arabic and English watchlists, optional inventory report review and version-specific advisory summaries."
+        "release_notes": "Optional one-time Windows checks with partial coverage warnings and local selection of apps before sharing."
       }
     }
   }
